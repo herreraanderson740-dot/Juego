@@ -8,7 +8,7 @@ import random
 def iniciar_juego():
     # ÚNICA estructura que agrupa todo: SIN VARIABLES SUELTAS
     datos = {
-        "palabras": ["carro", "quito", "caramelo", "mchila", "aprendizaje", "computacion"],
+        "palabras": ["carro", "quito", "caramelo", "mochila", "futbol", "vaso", "celular","television"],
         "palabra_secreta": "",
         "letras_descubiertas": [],
         "letras_usadas": [],
@@ -77,9 +77,11 @@ def iniciar_juego():
     datos["letras_descubiertas"] = ["_"] * len(datos["palabra_secreta"])
     return datos
 
+#Agrupa un conjunto de instrucciones que realizan una tarea específica
 
 def mostrar_estado(d):
     print(d["dibujo"][6 - d["intentos"]])
+    #.join une los elementos de una lista
     print("Palabra:", " ".join(d["letras_descubiertas"]))
     print("Letras usadas:", d["letras_usadas"])
     print("Intentos restantes:", d["intentos"], "\n")
@@ -87,6 +89,7 @@ def mostrar_estado(d):
 
 def pedir_letra(d):
     while True:
+        #cambia automáticamente todo a minúscula,
         letra = input("Ingresa una letra: ").lower()
         if len(letra) == 1 and letra.isalpha() and letra not in d["letras_usadas"]:
             return letra
@@ -123,6 +126,6 @@ def jugar():
         if fin_del_juego(estado):
             break
 
-
+#aquí empieza realmente el programa
 if __name__ == "__main__":
     jugar()
