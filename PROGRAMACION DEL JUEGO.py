@@ -5,100 +5,124 @@ print(f"\nBienvenid@ al juego el ahorcado,{nombre}")
 # Import random se activa la biblioteca estandar  
 import random
 
-# Lista de palabras secretas del juego
-palabras = ["gato", "carro", "caramelo", "oso", "zapatos", "chicle", "mochila"]
+def iniciar_juego():
+    # ÚNICA estructura que agrupa todo: SIN VARIABLES SUELTAS
+    datos = {
+        "palabras": ["carro", "quito", "caramelo", "mchila", "aprendizaje", "computacion"],
+        "palabra_secreta": "",
+        "letras_descubiertas": [],
+        "letras_usadas": [],
+        "intentos": 6,
+        "dibujo": [
+            """
+               ----
+               |  |
+               |
+               |
+               |
+               ----
+            """,
+            """
+               ----
+               |  |
+               |  O
+               |
+               |
+               ----
+            """,
+            """
+               ----
+               |  |
+               |  O
+               |  |
+               |
+               ----
+            """,
+            """
+               ----
+               |  |
+               |  O
+               | /|
+               |
+               ----
+            """,
+            """
+               ----
+               |  |
+               |  O
+               | /|\\
+               |
+               ----
+            """,
+            """
+               ----
+               |  |
+               |  O
+               | /|\\
+               | /
+               ----
+            """,
+            """
+               ----
+               |  |
+               |  O
+               | /|\\
+               | / \\
+               ----
+            """
+        ]
+    }
+    # Preparar inicio
+    datos["palabra_secreta"] = random.choice(datos["palabras"])
+    datos["letras_descubiertas"] = ["_"] * len(datos["palabra_secreta"])
+    return datos
 
-# Dibujo del muneco del ahorcado según los errores paso a paso 
-dibujo = [
-    """
-       -------
-       |     |
-             |
-             |
-             |
-             |
-      =========
-    """,
-    """
-       -------
-       |     |
-       O     |p
-             |
-             |
-             |
-      =========
-    """,
-    """
-       -------
-       |     |
-       O     |
-       |     |
-             |
-             |
-      =========
-    """,
-    """
-       -------
-       |     |
-       O     |
-      /|     |
-             |
-             |
-      =========
-    """,
-    """
-       -------
-       |     |
-       O     |
-      /|\\    |
-             |
-             |
-      =========
-    """,
-    """
-       -------
-       |     |
-       O     |
-      /|\\    |
-      /      |
-             |
-      =========
-    """,
-    """
-       -------
-       |     |
-       O     |
-      /|\\    |
-      / \\    |
-             |
-      =========
-    """
-]
 
-# INICIO DEL JUEGO
-palabra_secreta = random.choice(palabras).lower()
-letras_ocultas = ["_"] * len(palabra_secreta)
-max_intentos = 6
-intentos = 0
-letras_usadas = []
+def mostrar_estado(d):
+    print(d["dibujo"][6 - d["intentos"]])
+    print("Palabra:", " ".join(d["letras_descubiertas"]))
+    print("Letras usadas:", d["letras_usadas"])
+    print("Intentos restantes:", d["intentos"], "\n")
 
-# Bucle principal según diagrama
-while "_" in letras_ocultas and intentos < max_intentos:
-    print(dibujo[intentos])
-    print("Palabra: ", " ".join(letras_ocultas))
-    #.join combina los elementos del iterabel en un solo conjunto
-    print("Letras usadas:", ", ".join(letras_usadas) if letras_usadas else "Ninguna")
 
-    # Entrada de letra
-    #lower cambia las palabras mayusculas a minusculas
-    #.strip borra espacios sobrantes ya sea de deracha a izquierda o viceversa
-    letra = input("\nIngresa una letra: ").lower().strip()
+def pedir_letra(d):
+    while True:
+        letra = input("Ingresa una letra: ").lower()
+        if len(letra) == 1 and letra.isalpha() and letra not in d["letras_usadas"]:
+            return letra
+        print("Entrada inválida o ya usada. Intenta otra.")
 
-    # .isalpha validación simple de cada o que sea la letra
-    if len(letra) != 1 or not letra.isalpha():
-        print("Ingresa solo una letra válida.\n")
-        continue
-    if letra in letras_usadas:
-        print("Ya usaste esa letra. Prueba otra.\n")
-        continue
 
+def actualizar(letra, d):
+    d["letras_usadas"].append(letra)
+    if letra in d["palabra_secreta"]:
+        for pos, car in enumerate(d["palabra_secreta"]):
+            if car == letra:
+                d["letras_descubiertas"][pos] = letra
+    else:
+        d["intentos"] -= 1
+
+
+def fin_del_juego(d):
+    if "_" not in d["letras_descubiertas"]:
+        print(" :) ¡GANASTE! La palabra era:", d["palabra_secreta"])
+        return True
+    if d["intentos"] == 0:
+        print(":(  PERDISTE. La palabra era:", d["palabra_secreta"])
+        return True
+    return False
+
+
+def jugar():
+    estado = iniciar_juego()
+    print("=== JUEGO DEL AHORCADO ===")
+    while True:
+        mostrar_estado(estado)
+        letra = pedir_letra(estado)
+        actualizar(letra, estado)
+        if fin_del_juego(estado):
+            break
+
+
+if __name__ == "__main__":
+    jugar()
